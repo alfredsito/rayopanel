@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# RayoPanel - instalador con key
+# Uso: sudo ./setup TU-KEY
+set -e
+
+# ===== CONFIGURA ESTO =====
+API_URL="http://TU-DOMINIO-O-IP:8899"          # servidor de keys de Alfred
+REPO_TAR="https://codeload.github.com/alfredsito/rayopanel/tar.gz/refs/heads/main"
+# ==========================
+
+KEY="${1:-}"
+if [[ -z "$KEY" ]]; then echo "Uso: sudo ./setup TU-KEY"; exit 1; fi
+if [[ $EUID -ne 0 ]]; then echo "Ejecuta como root: sudo ./setup TU-KEY"; exit 1; fi
+
+echo "⚡ RayoPanel - validando key..."
+RESP="$(curl -fsS -X POST "$API_URL/validar" -H 'Content-Type: application/json' -d "{\"key\":\"$KEY\"}" 2>/dev/null || true)"
+if [[ "$RESP" != *'"ok": true'* && "$RESP" != *'"ok":true'* ]]; then
+  echo "❌ Key no válida: $RESP"; exit 1
+fi
+echo "✅ Key válida."
+
+echo "📥 Descargando RayoPanel..."
+TMP="$(mktemp -d)"
+curl -fsSL "$REPO_TAR" -o "$TMP/repo.tar.gz"
+tar -xzf "$TMP/repo.tar.gz" -C "$TMP"
+DIR="$(find "$TMP" -maxdepth 1 -type d -name 'rayopanel-*' | head -1)"
+bash "$DIR/panel/install.sh"
+mkdir -p /opt/rayopanel/protocolos
+cp "$DIR/protocolos/"*.sh /opt/rayopanel/protocolos/
+echo "$KEY" > /opt/rayopanel/key.txt
+chmod 600 /opt/rayopanel/key.txt
+rm -rf "$TMP"
+echo "🎉 RayoPanel instalado. Ábrelo con el comando: panel"
+echo "Protocolos: bash /opt/rayopanel/protocolos/install-protocolos.sh"
