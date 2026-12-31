@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instalador RayoPanel v1.2.2 — no instala protocolos ni toca puertos.
+# Instalador RayoPanel v1.0 — no instala protocolos ni toca puertos.
 set -eu
 if [[ ${EUID:-$(id -u)} -ne 0 ]]; then echo "Ejecuta como root: sudo bash install.sh"; exit 1; fi
 SRC="$(cd "$(dirname "$0")" && pwd)"

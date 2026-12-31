@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RayoPanel - instalador con key
+# RayoPanel v1.0 - instalador con key
 # Uso: sudo ./setup TU-KEY
 set -e
 

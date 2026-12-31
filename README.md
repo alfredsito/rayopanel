@@ -1,4 +1,4 @@
-# ⚡ RayoPanel
+# ⚡ RayoPanel v1.0
 
 Panel de control VPS en terminal: SSH, SSL, Xray (VMess/VLESS/Trojan/Shadowsocks), SlowDNS y UDP.
 
