@@ -131,7 +131,7 @@ ram_vals() { # usado total libre porcentaje
 }
 bar() { # porcentaje color
   local pct=${1%.*}; [[ "$pct" =~ ^[0-9]+$ ]] || pct=0; (( pct>100 )) && pct=100
-  local width=24 i out=""; local filled=$(( pct*width/100 ))
+  local width=10 i out=""; local filled=$(( pct*width/100 ))
   for ((i=0;i<width;i++)); do if (( i<filled )); then out+="█"; else out+="░"; fi; done
   printf '%s%s%s' "$2" "$out" "$R"
 }
@@ -153,36 +153,17 @@ online_ssh() { [[ $DEMO -eq 1 ]] && { echo 0; return; }
 
 header() {
   clear_screen
-  printf '%s%s╭──────────────────────────────────────────────────────────────────────────────╮%s\n' "$NAVY" "$ORANGE" "$R"
-  printf '%s%s│%s%s%s              ⚡  PANEL DE CONTROL VPS  ⚡                                    %s│%s\n' "$NAVY" "$ORANGE" "$BG_HEAD" "$B" "$WHITE" "$ORANGE" "$R"
-  printf '%s%s│%s%s%s                    RayoPanel · moderno y ordenado                            %s│%s\n' "$NAVY" "$ORANGE" "$BG_HEAD" "$BG_HEAD" "$CYAN" "$ORANGE" "$R"
-  printf '%s%s╰──────────────────────────────────────────────────────────────────────────────╯%s\n' "$NAVY" "$ORANGE" "$R"
+  echo -e "${B}${CYAN}⚡ RAYOPANEL V${VERSION}${R}  ${MUTED}Panel de control VPS${R}"
+  echo -e "${ORANGE}──────────────────────────────────────────────${R}"
 }
 section_title() {
   header
   echo -e "${B}${CYAN}$1${R}  ${MUTED}$2${R}"
-  echo -e "${ORANGE}────────────────────────────────────────────────────────────────────────────────${R}"
+  echo -e "${ORANGE}──────────────────────────────────────────────${R}"
 }
 menu_row() { # num texto color [estado]
-  printf '  %s[%s]%s  %s%-42s%s %s\n' "$3" "$1" "$R" "$WHITE" "$2" "$R" "${4:-}"
+  printf ' %s[%s]%s %-30s %s\n' "$3" "$1" "$R" "$2" "${4:-}"
 }
-stroke_menu() { # num texto color derecha
-  local right="${4:-}" label="$2" pad rlen=${#4}; [[ "$right" == "›" ]] && rlen=1
-  pad=$(( 65 - ${#label} - rlen )); (( pad < 1 )) && pad=1
-  printf '%s  %s%s%s╭──────────────────────────────────────────────────────────────────────────╮%s\n' "$BG_HOME" "$BG_CARD" "$B" "$3" "$R"
-  printf '%s  %s%s%s│%s %s%s(%s)%s%s ➜ %s%*s%s%s %s%s│%s\n' "$BG_HOME" "$BG_CARD" "$B" "$3" "$BG_CARD" "$BG_CHIP" "$3" "$1" "$BG_CARD" "$WHITE" "$label" "$pad" "" "$BG_CARD" "$right" "$B" "$3" "$R"
-  printf '%s  %s%s%s╰──────────────────────────────────────────────────────────────────────────╯%s\n' "$BG_HOME" "$BG_CARD" "$B" "$3" "$R"
-}
-pill_top() { # texto color fondo -> ╭───╮ del ancho del texto+2
-  local t=" $1 " n=${#1}; n=$((n+2))
-  printf '%s%s%s╭' "$3" "$B" "$2"; printf '─%.0s' $(seq 1 $n); printf '╮%s' "$R"
-}
-pill_mid() { printf '%s%s%s│%s %s %s│%s' "$3" "$B" "$2" "$3" "$1" "$2" "$R"; }
-pill_bot() {
-  local n=${#1}; n=$((n+2))
-  printf '%s%s%s╰' "$3" "$B" "$2"; printf '─%.0s' $(seq 1 $n); printf '╯%s' "$R"
-}
-
 dashboard() {
   local dt du df dp cpu cores ru rt rf rp
   read -r dt du df dp <<< "$(disk_vals)"; cpu=$(cpu_pct); cores=$(nproc 2>/dev/null || echo 1); [[ $DEMO -eq 1 ]] && cores=1
@@ -191,32 +172,26 @@ dashboard() {
   service_on xray && xray=ON; service_on haproxy && hap=ON; ssh_on && sshs=ON
   port_on 80 && bhttp=ON; port_on 8880 && hcr=ON
   header
-  printf '  %sOS%s       : %s\n' "$CYAN" "$R" "$(os_name)"
-  printf '  %sUPTIME%s   : %s\n' "$CYAN" "$R" "$(uptime_txt)"
-  printf '  %sIP / DOM%s : %s  /  %s\n' "$CYAN" "$R" "$(ip_txt)" "$(domain_txt)"
-  printf '  %sCPU%s      : %s  %s%% · Cores: %s\n' "$CYAN" "$R" "$(bar "${cpu%.*}" "$GREEN")" "$cpu" "$cores"
-  printf '  %sRAM%s      : %s  %s/%s libre %s\n' "$CYAN" "$R" "$(bar "$rp" "$VIOLET")" "$ru" "$rt" "$rf"
-  printf '  %sDISCO%s    : %s  %s/%s · %s%%\n' "$CYAN" "$R" "$(bar "$dp" "$AMBER")" "$du" "$dt" "$dp"
-  echo -e "${ORANGE}────────────────────────────────────────────────────────────────────────────────${R}"
-  printf '  %sSERVICIOS%s   %s%s( %s )%s  %s%s( %s )%s  %s%s( %s )%s\n' "$B$WHITE" "$R" "$BG_PILL_G" "$GREEN" "$(status_pill XRAY "$xray")" "$R" "$BG_PILL_G" "$GREEN" "$(status_pill HAPROXY "$hap")" "$R" "$BG_PILL_G" "$GREEN" "$(status_pill SSH "$sshs")" "$R"
-  printf '  %sTÚNELES%s     %s%s( %s )%s  %s%s( %s )%s\n' "$B$WHITE" "$R" "$BG_PILL_C" "$CYAN" "$(status_pill BHTTP "$bhttp" "$CYAN")" "$R" "$BG_PILL_C" "$CYAN" "$(status_pill HCR "$hcr" "$CYAN")" "$R"
-  printf '%s  %s%s%s╭──────────────────────────────────────────────────────────────────────────╮%s\n' "$BG_HOME" "$BG_CARD" "$B" "$ORANGE" "$R"
-  printf '%s  %s%s│%s %sCUENTAS%s   %sSSH: %s   VM: %s   VL: %s   TR: %s   SS: %s%s                         %s│%s\n' "$BG_HOME" "$BG_CARD" "$B$ORANGE" "$BG_CARD" "$ORANGE" "$BG_CARD" "$CYAN" "$(db_count ssh)" "$(db_count vmess)" "$(db_count vless)" "$(db_count trojan)" "$(db_count shadowsocks)" "$BG_CARD" "$B$ORANGE" "$R"
+  printf ' SO: %s  Uptime: %s\n' "$(os_name)" "$(uptime_txt)"
+  printf ' CPU: [%s] %s%% Cores:%s\n' "$(bar "${cpu%.*}" "$GREEN")" "$cpu" "$cores"
+  printf ' RAM: [%s] %s/%s\n' "$(bar "$rp" "$VIOLET")" "$ru" "$rt"
+  printf ' DISCO: [%s] %s/%s %s%%\n' "$(bar "$dp" "$AMBER")" "$du" "$dt" "$dp"
+  echo -e "${ORANGE}──────────────────────────────────────────────${R}"
+  printf ' %s %s %s\n' "$(status_pill XRAY "$xray")" "$(status_pill HAPROXY "$hap")" "$(status_pill SSH "$sshs")"
+  printf ' %s %s\n' "$(status_pill BHTTP "$bhttp" "$CYAN")" "$(status_pill HCR "$hcr" "$CYAN")"
+  printf ' Cuentas SSH:%s VM:%s VL:%s TR:%s SS:%s\n' "$(db_count ssh)" "$(db_count vmess)" "$(db_count vless)" "$(db_count trojan)" "$(db_count shadowsocks)"
   if [[ "$ONLINE_COUNTER" == "on" ]]; then
-    printf '%s  %s%s│%s %sEN LÍNEA%s  %sSSH: %s   VMESS: —   VLESS: —%s   %s%s( Por vencer: %s )%s               %s│%s\n' "$BG_HOME" "$BG_CARD" "$B$ORANGE" "$BG_CARD" "$ORANGE" "$BG_CARD" "$GREEN" "$(online_ssh)" "$BG_CARD" "$BG_PILL_A" "$AMBER" "$(db_soon)" "$BG_CARD" "$B$ORANGE" "$R"
+    printf ' En linea SSH:%s  Por vencer:%s\n' "$(online_ssh)" "$(db_soon)"
   else
-    printf '%s  %s%s│%s %sEN LÍNEA%s  %scontador apagado%s   %s%s( Por vencer: %s )%s                           %s│%s\n' "$BG_HOME" "$BG_CARD" "$B$ORANGE" "$BG_CARD" "$ORANGE" "$BG_CARD" "$MUTED" "$BG_CARD" "$BG_PILL_A" "$AMBER" "$(db_soon)" "$BG_CARD" "$B$ORANGE" "$R"
+    printf ' Contador: OFF  Por vencer:%s\n' "$(db_soon)"
   fi
-  printf '%s  %s%s%s╰──────────────────────────────────────────────────────────────────────────╯%s\n' "$BG_HOME" "$BG_CARD" "$B" "$ORANGE" "$R"
-  stroke_menu 01 "CONTROL USUARIOS  (SSH / SSL / VMESS)" "$CYAN" "›"
-  stroke_menu 02 "OPTIMIZAR VPS" "$GREEN" "$([[ "$OPTIMIZE" == on ]] && echo '[ON]' || echo '[OFF]')"
-  stroke_menu 03 "CONTADOR ONLINE USERS" "$GREEN" "$([[ "$ONLINE_COUNTER" == on ]] && echo '[ON]' || echo '[OFF]')"
-  stroke_menu 04 "AUTOINICIAR SCRIPT" "$AMBER" "$([[ "$AUTOSTART" == on ]] && echo '[ON]' || echo '[OFF]')"
-  stroke_menu 05 "INSTALADOR DE PROTOCOLOS" "$VIOLET" "›"
-  printf '%s  %s%s%s╭────────────────────────────────────╮%s%s  %s%s%s╭───────────────────────────────────╮%s\n' "$BG_HOME" "$BG_CARD" "$B" "$ORANGE" "$BG_HOME" "$BG_HOME" "$BG_CARD" "$B" "$RED" "$R"
-  printf '%s  %s%s│%s %s%s(06)%s%s ➜ [!] UPDATE / REMOVE         %s│%s  %s%s│%s %s%s(0 )%s%s = [ SALIR ]                   %s│%s\n' "$BG_HOME" "$BG_CARD" "$B$ORANGE" "$BG_CARD" "$BG_CHIP" "$ORANGE" "$BG_CARD" "$WHITE" "$B$ORANGE" "$BG_HOME" "$BG_CARD" "$B$RED" "$BG_CARD" "$BG_CHIP" "$RED" "$BG_CARD" "$WHITE" "$B$RED" "$R"
-  printf '%s  %s%s%s╰────────────────────────────────────╯%s%s  %s%s%s╰───────────────────────────────────╯%s\n' "$BG_HOME" "$BG_CARD" "$B" "$ORANGE" "$BG_HOME" "$BG_HOME" "$BG_CARD" "$B" "$RED" "$R"
-  printf '%s        %s%s%s                    RAYOPANEL  V%s  ·  LISTO                    %s\n' "$BG_HOME" "$BG_GREEN" "$B" "$WHITE" "$VERSION" "$R"
-  echo
+  echo -e "${ORANGE}──────────────────────────────────────────────${R}"
+  menu_row 01 "CONTROL USUARIOS" "$CYAN"
+  menu_row 02 "OPTIMIZAR VPS" "$GREEN" "$([[ "$OPTIMIZE" == on ]] && echo '[ON]' || echo '[OFF]')"
+  menu_row 03 "CONTADOR ONLINE" "$GREEN" "$([[ "$ONLINE_COUNTER" == on ]] && echo '[ON]' || echo '[OFF]')"
+  menu_row 04 "AUTOINICIAR SCRIPT" "$AMBER" "$([[ "$AUTOSTART" == on ]] && echo '[ON]' || echo '[OFF]')"
+  menu_row 05 "INSTALADOR PROTOCOLOS" "$VIOLET"
+  menu_row 06 "UPDATE / REMOVE" "$ORANGE"
+  menu_row 00 "SALIR" "$RED"
+  echo -e "${ORANGE}──────────────────────────────────────────────${R}"
 }
-
