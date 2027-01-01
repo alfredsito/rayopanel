@@ -94,30 +94,39 @@ EOS
   done
 }
 protocolos_menu() {
-  local op
+  local op script=/opt/rayopanel/protocolos/install-protocolos.sh
   while true; do
-    section_title "INSTALADOR DE PROTOCOLOS" "estado, puertos y herramientas"
-    printf '  SSH %s · BHTTP %s · HCR %s · XRAY %s · HAPROXY %s\n\n' \
-      "$(ssh_on && echo ON || echo OFF)" "$(port_on 80 && echo ON || echo OFF)" \
-      "$(port_on 8880 && echo ON || echo OFF)" "$(service_on xray && echo ON || echo OFF)" \
-      "$(service_on haproxy && echo ON || echo OFF)"
-    echo "Esta versión no instala protocolos nuevos sobre tu servidor en uso."
-    echo "Detecta los que ya tienes para no chocar puertos con BHTTP/HCR."
-    echo
-    menu_row 01 "Panel VPS (servicios)" "$ORANGE"
-    menu_row 02 "Menú Extras" "$VIOLET"
-    menu_row 03 "Telegram Notify" "$VIOLET"
-    menu_row 04 "Menú Bot Server" "$VIOLET"
-    menu_row 05 "Bot WhatsApp" "$GREEN"
-    menu_row 06 "Sistema & Apps" "$AMBER"
+    section_title "INSTALADOR DE PROTOCOLOS" "Fase 1"
+    printf ' SSH:%s SSL443:%s XRAY:%s UDP7300:%s\n' "$(ssh_on && echo ON || echo OFF)" "$(port_on 443 && echo ON || echo OFF)" "$(service_on xray && echo ON || echo OFF)" "$(port_on 7300 && echo ON || echo OFF)"
+    printf ' BHTTP:%s HCR:%s SlowDNS53:%s\n\n' "$(port_on 80 && echo ON || echo OFF)" "$(port_on 8880 && echo ON || echo OFF)" "$(port_on 53 && echo ON || echo OFF)"
+    menu_row 01 "INSTALAR PROTOCOLOS" "$GREEN"
+    echo "      SSH+SSL, Xray, SlowDNS, UDP"
+    menu_row 02 "VER PLAN (sin instalar)" "$CYAN"
+    menu_row 03 "ESTADO Y PUERTOS" "$AMBER"
+    menu_row 04 "DESINSTALAR PROTOCOLOS" "$RED"
+    menu_row 05 "Panel VPS / Extras / Bots" "$VIOLET"
     menu_row 00 "Volver" "$MUTED"
-    echo; read -r -p "Seleccione una opción: " op
+    echo; read -r -p "Seleccione una opcion: " op
     case "$op" in
-      1|01) panel_vps_menu ;; 2|02) extras_menu ;; 3|03) telegram_menu ;;
-      4|04) bot_menu "MENÚ BOT SERVER" "rayopanel-bot" ;;
-      5|05) bot_menu "BOT WHATSAPP" "rayopanel-whatsapp" ;;
-      6|06) system_menu ;; 0|00) return ;;
-      *) echo -e "${RED}Opción no válida.${R}"; pause ;;
+      1|01)
+        if [[ ! -f "$script" ]]; then
+          mkdir -p /opt/rayopanel/protocolos
+          curl -fsSL https://raw.githubusercontent.com/alfredsito/rayopanel/main/Protocolos/install-protocolos.sh -o "$script" || wget -qO "$script" https://raw.githubusercontent.com/alfredsito/rayopanel/main/Protocolos/install-protocolos.sh
+        fi
+        if confirm "Instalar protocolos Fase 1 en este VPS?"; then bash "$script"; fi
+        pause ;;
+      2|02)
+        [[ -f "$script" ]] && bash "$script" --dry-run || echo "Instalador no encontrado. Usa la opcion 01."
+        pause ;;
+      3|03)
+        ss -tulpn 2>/dev/null | grep -E ':(22|53|80|443|2053|7300|8080|8388|8443|8880) ' || echo "Sin puertos de protocolos activos."
+        pause ;;
+      4|04)
+        if [[ -f /opt/rayopanel/protocolos/uninstall-protocolos.sh ]]; then bash /opt/rayopanel/protocolos/uninstall-protocolos.sh; else echo "Desinstalador no encontrado."; fi
+        pause ;;
+      5|05) panel_vps_menu ;;
+      0|00) return ;;
+      *) echo -e "${RED}Opcion no valida.${R}"; pause ;;
     esac
   done
 }
