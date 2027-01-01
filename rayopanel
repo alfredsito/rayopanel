@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# RayoPanel v1.0 - cargador de modulos
+MOD_DIR="${RAYOPANEL_MODULOS:-/opt/rayopanel/modulos}"
+if [[ ! -d "$MOD_DIR" ]]; then
+  SELF_DIR="$(cd "$(dirname "$0")" && pwd)"
+  [[ -d "$SELF_DIR/Modulos" ]] && MOD_DIR="$SELF_DIR/Modulos"
+fi
+for m in "$MOD_DIR"/[0-9]*.sh; do
+  [[ -f "$m" ]] || { echo "RayoPanel: no se encontraron modulos en $MOD_DIR"; exit 1; }
+  # shellcheck disable=SC1090
+  source "$m"
+done
