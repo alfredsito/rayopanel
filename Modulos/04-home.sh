@@ -8,12 +8,13 @@ control_usuarios_menu() {
     menu_row 03 "VLESS" "$CYAN"
     menu_row 04 "TROJAN" "$CYAN"
     menu_row 05 "CHECKUSER" "$GREEN"
+    menu_row 06 "FUNCIONES SSH" "$AMBER"
     menu_row 00 "Volver" "$MUTED"
     echo; read -r -p "Seleccione una opción: " op
     case "$op" in
       1|01) ssh_ovpn_menu ;; 2|02) account_menu vmess "VMESS" ;;
       3|03) account_menu vless "VLESS" ;; 4|04) account_menu trojan "TROJAN" ;;
-      5|05) checkuser_menu ;; 0|00) return ;;
+      5|05) checkuser_menu ;; 6|06) funciones_menu ;; 0|00) return ;;
       *) echo -e "${RED}Opción no válida.${R}"; pause ;;
     esac
   done
